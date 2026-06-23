@@ -1,0 +1,211 @@
+CREATE DATABASE crud_php;
+
+USE crud_php;
+
+CREATE TABLE usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    usuario VARCHAR(50) NOT NULL UNIQUE,
+    cpf VARCHAR(14) NOT NULL UNIQUE,
+    senha VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE filmes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL,
+    ano INT NOT NULL,
+    data_cadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO usuarios (nome, usuario, cpf, senha)
+VALUES (
+    'Administrador',
+    'admin',
+    '000.000.000-00',
+    MD5('123')
+);
+
+<form action="salvar.php" method="POST">
+
+    <div class="inputbox">
+        <input type="text" name="nome" placeholder="Nome" required>
+    </div>
+
+    <div class="inputbox">
+        <input type="text" name="usuario" placeholder="Usuário" required>
+    </div>
+
+    <div class="inputbox">
+        <input type="text" name="cpf" placeholder="CPF" required>
+    </div>
+
+    <div class="inputbox">
+        <input type="password" name="senha" placeholder="Senha" required>
+    </div>
+
+    <button type="submit">
+        Cadastrar
+    </button>
+
+</form>
+
+<?php
+
+include('conexao.php');
+
+$nome = $_POST['nome'];
+$usuario = $_POST['usuario'];
+$cpf = $_POST['cpf'];
+$senha = md5($_POST['senha']);
+
+$sql = "INSERT INTO usuarios(nome, usuario, cpf, senha)
+VALUES ('$nome', '$usuario', '$cpf', '$senha')";
+
+mysqli_query($conn, $sql);
+
+header("Location: index.php");
+
+<div class="inputbox">
+    <input
+        type="text"
+        name="cpf"
+        value="<?= $dados['cpf'] ?>"
+        required>
+</div>
+
+<?php
+
+include('conexao.php');
+
+$id = $_POST['id'];
+$nome = $_POST['nome'];
+$usuario = $_POST['usuario'];
+$cpf = $_POST['cpf'];
+
+$sql = "UPDATE usuarios
+SET nome='$nome',
+    usuario='$usuario',
+    cpf='$cpf'
+WHERE id='$id'";
+
+mysqli_query($conn, $sql);
+
+header("Location: dashboard.php");
+
+<th>ID</th>
+<th>Nome</th>
+<th>Usuário</th>
+<th>CPF</th>
+<th>Ações</th>
+
+<td><?= $row['id'] ?></td>
+<td><?= $row['nome'] ?></td>
+<td><?= $row['usuario'] ?></td>
+<td><?= $row['cpf'] ?></td>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cadastro de Filmes</title>
+</head>
+<body>
+
+<h1>Cadastrar Filme</h1>
+
+<form action="salvar_filme.php" method="POST">
+
+    <input
+        type="text"
+        name="nome"
+        placeholder="Nome do Filme"
+        required>
+
+    <input
+        type="number"
+        name="ano"
+        min="1888"
+        max="<?= date('Y') ?>"
+        required>
+
+    <button type="submit">
+        Cadastrar
+    </button>
+
+</form>
+
+<hr>
+
+<a href="listar_filmes.php">
+    Ver Filmes
+</a>
+
+</body>
+</html>
+
+<?php
+
+include('conexao.php');
+
+$nome = $_POST['nome'];
+$ano = (int) $_POST['ano'];
+
+if ($ano > date('Y')) {
+
+    echo "
+        <script>
+            alert('Não é permitido cadastrar filmes futuros!');
+            window.location='filmes.php';
+        </script>
+    ";
+
+    exit;
+}
+
+$sql = "INSERT INTO filmes(nome, ano)
+VALUES('$nome', '$ano')";
+
+mysqli_query($conn, $sql);
+
+header("Location: listar_filmes.php");
+
+<?php
+
+include('conexao.php');
+
+$sql = "SELECT * FROM filmes ORDER BY nome";
+
+$resultado = mysqli_query($conn, $sql);
+
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lista de Filmes</title>
+</head>
+<body>
+
+<h1>Filmes Cadastrados</h1>
+
+<table border="1">
+
+<tr>
+    <th>ID</th>
+    <th>Filme</th>
+    <th>Ano</th>
+</tr>
+
+<?php while($filme = mysqli_fetch_assoc($resultado)) { ?>
+
+<tr>
+    <td><?= $filme['id'] ?></td>
+    <td><?= $filme['nome'] ?></td>
+    <td><?= $filme['ano'] ?></td>
+</tr>
+
+<?php } ?>
+
+</table>
+
+</body>
+</html>
